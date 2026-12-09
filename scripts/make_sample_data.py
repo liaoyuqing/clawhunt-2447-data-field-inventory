@@ -3,8 +3,8 @@
 为什么是三件套：
 1. 盘点表与样本只允许出现掩码值（手机号、证件号只留后 4 位），掩码不可逆；
 2. 掩码后无法再做格式校验，所以格式校验必须在掩码前完成，结果以 <字段>__fmt 标记随行带出；
-3. 判重要用原始值的等价物，但原始值不能落盘，所以用加盐哈希 token（<字段>__token）比对；盐只从环境变量
-   SAMPLE_SALT 读取，未设置时每次运行生成一次性随机盐（不写入任何文件），因此仓库里的 token 无法反推原号码。
+3. 判重要用原始值的等价物，但原始值不能落盘，所以用加盐哈希 token（<字段>__token）比对；盐优先取环境变量
+   SAMPLE_SALT，缺省用代码内的公开演示常量（仅对虚构样本安全），因此任何人不设环境变量也能逐字节复算出同一份样本。
 
 本脚本只造虚构数据：企业名、人名、编号全部编造，不指向任何真实主体。
 样本里故意埋了缺失、格式错误与重复记录，用来验证三个率确实能被算出来。
@@ -15,7 +15,6 @@ import csv
 import hashlib
 import os
 import random
-import secrets
 import sys
 from pathlib import Path
 
@@ -23,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "schema"))
 import field_spec as spec  # noqa: E402
 
-SALT = os.environ.get("SAMPLE_SALT") or secrets.token_hex(16)  # 盐不入库：外部传入，缺省时每次运行随机生成
+DEMO_SALT = "sample-demo-salt-v1|20261209|field-inventory"  # 公开演示常量：只用于虚构样本，保证任何人可逐字节复算
+SALT = os.environ.get("SAMPLE_SALT") or DEMO_SALT  # 真实数据必须用环境变量覆盖
 N = 30
 OUT = ROOT / "data" / "sample"
 
@@ -302,10 +302,8 @@ def main() -> int:
     for k, v in summary.items():
         print("  %-9s rows=%d cols=%d" % (k, v["rows"], v["cols"]))
     print("故意埋入缺陷 %d 处（含缺失、格式错误、重复对、跨字段矛盾）" % len(DEFECTS))
-    if os.environ.get("SAMPLE_SALT"):
-        print("判重盐：来自环境变量 SAMPLE_SALT（未写入任何文件）")
-    else:
-        print("判重盐：本次运行生成的一次性随机盐（未设置 SAMPLE_SALT，盐不落盘）")
+    print("判重盐来源：%s；缺省为代码内公开演示常量（虚构样本因此可逐字节复算），真实数据必须用环境变量覆盖" %
+          ("环境变量 SAMPLE_SALT" if os.environ.get("SAMPLE_SALT") else "公开演示常量"))
     return 0
 
 

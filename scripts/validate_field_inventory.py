@@ -179,6 +179,13 @@ def main() -> int:
         check("[%s] 格式错误率 = Σ错误数 ÷ (N×可校验字段数)" % obj.title,
               abs(fmt_rate - obj_json["format_error_rate"]) <= 5e-5,
               "重算 %.4f / script %.4f（分母 %d×%d）" % (fmt_rate, obj_json["format_error_rate"], n, len(checkable)))
+        ws_obj = wb[obj.sheet]
+        fills = [float(ws_obj.cell(row=rr, column=11).value) for rr in range(2, ws_obj.max_row + 1)
+                 if isinstance(ws_obj.cell(row=rr, column=11).value, (int, float))]
+        mean_fill = sum(fills) / len(fills)
+        check("[%s] 空值率 = 1 − 各字段抽样填充率均值" % obj.title,
+              abs((1 - mean_fill) - null_rate) <= 5e-5,  # 表内填充率存到 4 位小数，按四位容差比对
+              "1 − %.4f = %.4f / 重算空值率 %.4f（%d 个字段）" % (mean_fill, 1 - mean_fill, null_rate, len(fills)))
         row = wb["汇总页"].cell(row=row_index, column=5).value
         row_f = wb["汇总页"].cell(row=row_index, column=6).value
         check("[%s] 汇总页三个率与脚本输出一致" % obj.title,
