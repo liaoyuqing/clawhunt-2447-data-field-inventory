@@ -1,4 +1,4 @@
-"""字段规格单一来源：6 类业务对象、82 个字段、16 列口径。
+"""字段规格单一来源：6 类业务对象、87 个字段、16 列口径。
 
 生成器（scripts/generate_field_inventory.py）、抽样脚本（scripts/sample_quality.py）与
 校验脚本（scripts/validate_field_inventory.py）都只读这一份规格，不在别处重复字段定义。
