@@ -12,7 +12,6 @@ import csv
 import json
 import sys
 import unicodedata
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +31,15 @@ DEDUP_KEYS = {
     "room": [["floor_no", "room_no"]],
     "event": [["event_no", "registrant_mobile__token"]],
     "bill": [["member_id", "bill_period"]],
+}
+
+KEY_LABELS = {
+    "member": ["统一社会信用代码", "企业名称"],
+    "contact": ["手机号"],
+    "contract": ["合同编号"],
+    "room": ["楼层 + 房间编号"],
+    "event": ["活动编号 + 报名人手机号"],
+    "bill": ["会员企业 + 账期"],
 }
 
 DEDUP_TEXT = {
@@ -112,8 +120,9 @@ def collect_dups(rows, keys):
                 parts.append(raw if col.endswith("__token") else norm(raw))
             marks.append("|".join(parts) if ok else None)
         live = [m for m in marks if m]
-        if any(m in seen for m in live):
-            hits.append(idx)
+        hit_key = next((i for i, m in enumerate(live) if m in seen), None)
+        if hit_key is not None:
+            hits.append((idx, hit_key))
         seen.extend(live)
     return hits
 
@@ -142,7 +151,7 @@ def cross_field_checks(obj_key: str, rows):
 
 def main() -> int:
     report = {
-        "generated_at": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S"),
+        "sample_seed": 20261209,
         "sample_rule": "每类随机抽 30 条；不足 30 条时全量",
         "denominator": "抽中记录数 N",
         "objects": [],
@@ -150,7 +159,10 @@ def main() -> int:
         "defect_control": [],
     }
     ok = True
-    print("对象        记录  字段  空值率   格式错误率  重复率   重复条数")
+    print("分母口径：空值率 = Σ空值数 ÷ (N × 全部字段数)；格式错误率 = Σ格式错误数 ÷ (N × 可校验字段数)；重复率 = 重复记录数 ÷ N。")
+    print("          可校验字段 = 本类中带 <字段>__fmt 标记、有格式规则的字段；无格式规则的字段不计入格式错误率分母。")
+    print("")
+    print("对象        记录  字段  可校验  空值率   格式错误率  重复率   重复条数")
     for obj in spec.OBJECTS:
         rows = load(obj.key)
         n = len(rows)
@@ -179,26 +191,42 @@ def main() -> int:
                 fmt_sum += fmt_rate
         dup_hits = collect_dups(rows, DEDUP_KEYS[obj.key])
         dup_rate = len(dup_hits) / n if n else 0.0
+        dup_idx = [idx for idx, _ in dup_hits]
+        dup_by_key: dict[str, int] = {}
+        for _, key_index in dup_hits:
+            label = KEY_LABELS[obj.key][key_index]
+            dup_by_key[label] = dup_by_key.get(label, 0) + 1
         personal = sum(1 for f in fields if f.sensitive == "个人信息")
         commercial = sum(1 for f in fields if f.sensitive == "商业敏感")
         fmt_cnt = sum(1 for f in fields if per_field[f.std]["format_error_rate"] is not None)
+        # 两个率的分母不同：空值率对全部字段求平均，格式错误率只对「有格式规则、可校验」的字段求平均。
+        # 每个字段的分母都是同一个 N，所以两者分别等价于 Σ空值数 ÷ (N×全部字段数) 与 Σ格式错误数 ÷ (N×可校验字段数)。
         report["objects"].append({
             "key": obj.key,
             "title": obj.title,
             "records": n,
             "fields": len(fields),
+            "checkable_fields": fmt_cnt,
             "null_rate": round(null_sum / len(fields), 4),
             "format_error_rate": round(fmt_sum / fmt_cnt, 4) if fmt_cnt else 0.0,
+            "null_denominator": "N × 全部字段数 = %d × %d" % (n, len(fields)),
+            "format_denominator": "N × 可校验字段数 = %d × %d" % (n, fmt_cnt),
             "duplicate_rate": round(dup_rate, 4),
             "duplicates": len(dup_hits),
-            "dup_rows": dup_hits,
+            "dup_rows": dup_idx,
+            "dup_rows_by_key": dup_by_key,
             "dedup": DEDUP_TEXT[obj.key],
             "personal_fields": personal,
             "commercial_fields": commercial,
         })
         report["fields"][obj.key] = per_field
-        print("%-10s %4d  %4d  %6.2f%%  %8.2f%%  %6.2f%%  %5d"
-              % (obj.title, n, len(fields), 100 * null_sum / len(fields), 100 * (fmt_sum / fmt_cnt if fmt_cnt else 0), 100 * dup_rate, len(dup_hits)))
+        print("%-10s %4d  %4d  %5d  %6.2f%%  %8.2f%%  %6.2f%%  %5d"
+              % (obj.title, n, len(fields), fmt_cnt, 100 * null_sum / len(fields),
+                 100 * (fmt_sum / fmt_cnt if fmt_cnt else 0), 100 * dup_rate, len(dup_hits)))
+        print("      分母：空值率 %d×%d（全部字段）｜格式错误率 %d×%d（仅可校验字段）｜重复率 %d（记录数）"
+              % (n, len(fields), n, fmt_cnt, n))
+        if dup_by_key:
+            print("      重复命中键：%s" % "，".join("%s %d 条" % (k, v) for k, v in dup_by_key.items()))
 
         cross = cross_field_checks(obj.key, rows)
         report["objects"][-1]["cross_field_warnings"] = len(cross)

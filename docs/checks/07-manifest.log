@@ -1,0 +1,5 @@
+步骤：6/6  刷新 MANIFEST.sha256 并逐文件核对
+命令：python scripts/make_manifest.py
+退出码：0
+已刷新 MANIFEST.sha256：登记 32 个文件（清单自身不参与）
+格式：<sha256>  <相对路径>；核对：python scripts/verify_manifest.py

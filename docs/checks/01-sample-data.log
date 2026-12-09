@@ -1,6 +1,6 @@
-命令: python scripts/make_sample_data.py
-退出码: 0
-
+步骤：1/6  造虚构抽样样本（180 条）
+命令：python scripts/make_sample_data.py
+退出码：0
 样本生成完成：6 类，180 条记录
   member    rows=30 cols=26
   contact   rows=30 cols=25
@@ -9,4 +9,4 @@
   event     rows=30 cols=26
   bill      rows=30 cols=29
 故意埋入缺陷 32 处（含缺失、格式错误、重复对、跨字段矛盾）
-判重盐：本次运行生成的一次性随机盐（未设置 SAMPLE_SALT，盐不落盘）
+判重盐：来自环境变量 SAMPLE_SALT（未写入任何文件）

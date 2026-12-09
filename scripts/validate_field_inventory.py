@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -120,7 +122,9 @@ def main() -> int:
     for token in ("30", "空值率", "格式错误率", "重复率", "抽样记录数", "后 4 位"):
         check("抽样方法含「%s」（AC2）" % token, token in body, "")
     check("三个公式都给了分母（AC2）",
-          body.count("÷ 抽样记录数") >= 3, "出现 %d 次" % body.count("÷ 抽样记录数"))
+          all(t in body for t in ("÷ (抽样记录数 N × 全部字段数)", "÷ (抽样记录数 N × 有格式规则的字段数)",
+                                   "÷ 抽样记录数 N × 100%")),
+          "空值率/格式错误率/重复率三处分母均已写明")
 
     ws = wb["说明"]
     body = "\n".join(str(c.value) for row in ws.iter_rows() for c in row if c.value)
@@ -134,6 +138,52 @@ def main() -> int:
     rates = [ws.cell(row=r, column=c).value for r in range(2, 8) for c in (5, 6, 7)]
     check("汇总页三个率均为 0–1 数值", all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in rates), "n=%d" % len(rates))
 
+    # ---- 结构性区分：示例值 / 字段级指标 / 对象级指标 ----
+    # 三者在同一份工作簿里，必须一眼能分清；这几条断言防的是「以后被人删掉或改回含糊说法」。
+    ws = wb["说明"]
+    body = "\n".join(str(c.value) for row in ws.iter_rows() for c in row if c.value)
+    for token in ("示例值 / 字段级指标 / 对象级指标", "三者不能互相替代", "有格式规则的字段数",
+                  "不构成对客户数据质量的结论", "原值不进表"):
+        check("说明说清「%s」" % token, token in body, "")
+
+    for obj in spec.OBJECTS:
+        ws = wb[obj.title]
+        notes = [ws.cell(row=1, column=c).comment for c in (11, 12)]
+        ok_note = all(n is not None and "分母" in n.text and "汇总页" in n.text for n in notes)
+        check("[%s] 第 11/12 列表头批注写明字段级口径" % obj.title, ok_note,
+              "" if ok_note else "缺少或文案不完整")
+
+    ws = wb["汇总页"]
+    note_a1 = ws.cell(row=1, column=1).comment
+    check("汇总页表头批注标明对象级口径", note_a1 is not None and "字段级" in note_a1.text, "")
+    remarks = [str(ws.cell(row=r, column=16).value or "") for r in range(2, 8)]
+    check("汇总页备注列写明字段级去处", all("字段级" in r for r in remarks), "")
+
+    # ---- 分母口径：用 CSV 独立重算，再与 summary.json、xlsx 汇总页三方对齐 ----
+    PLACEHOLDER = {"", "-", "--", "—", "/", "无", "暂无", "N/A", "n/a", "null", "NULL", "未知", "待补"}
+    summary_json = json.loads((ROOT / "data" / "sample" / "summary.json").read_text(encoding="utf-8"))
+    for row_index, (obj, obj_json) in enumerate(zip(spec.OBJECTS, summary_json["objects"]), start=2):
+        with (ROOT / "data" / "sample" / (obj.key + ".csv")).open(encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        n = len(rows)
+        cols = set(rows[0].keys())
+        fields = spec.fields_of(obj.key)
+        nulls = sum(1 for f in fields for r in rows if (r.get(f.std) or "").strip() in PLACEHOLDER)
+        checkable = [f for f in fields if f.std + "__fmt" in cols]
+        bad = sum(1 for f in checkable for r in rows if (r.get(f.std + "__fmt") or "0") == "1")
+        null_rate = nulls / (n * len(fields))
+        fmt_rate = bad / (n * len(checkable)) if checkable else 0.0
+        check("[%s] 空值率 = Σ空值数 ÷ (N×全部字段数)" % obj.title,
+              abs(null_rate - obj_json["null_rate"]) <= 5e-5,
+              "重算 %.4f / script %.4f（分母 %d×%d）" % (null_rate, obj_json["null_rate"], n, len(fields)))
+        check("[%s] 格式错误率 = Σ错误数 ÷ (N×可校验字段数)" % obj.title,
+              abs(fmt_rate - obj_json["format_error_rate"]) <= 5e-5,
+              "重算 %.4f / script %.4f（分母 %d×%d）" % (fmt_rate, obj_json["format_error_rate"], n, len(checkable)))
+        row = wb["汇总页"].cell(row=row_index, column=5).value
+        row_f = wb["汇总页"].cell(row=row_index, column=6).value
+        check("[%s] 汇总页三个率与脚本输出一致" % obj.title,
+              abs(float(row) - obj_json["null_rate"]) <= 1e-9 and abs(float(row_f) - obj_json["format_error_rate"]) <= 1e-9,
+              "xlsx %.4f/%.4f" % (float(row), float(row_f)))
     failed = [n for n, ok, _ in results if not ok]
     print("")
     print("断言 %d 条，通过 %d 条，失败 %d 条" % (len(results), len(results) - len(failed), len(failed)))

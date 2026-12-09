@@ -1,4 +1,4 @@
-命令: python scripts/export_preview.py
-退出码: 0
-
+步骤：5/6  导出关键工作表 CSV 预览
+命令：python scripts/export_preview.py
+退出码：0
 已导出 preview\member_enterprise.csv：15 行 × 16 列（含表头）

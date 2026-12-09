@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09 23:58:34",
+ "sample_seed": 20261209,
  "sample_rule": "每类随机抽 30 条；不足 30 条时全量",
  "denominator": "抽中记录数 N",
  "objects": [
@@ -8,14 +8,21 @@
    "title": "会员企业",
    "records": 30,
    "fields": 14,
+   "checkable_fields": 11,
    "null_rate": 0.1095,
    "format_error_rate": 0.0061,
+   "null_denominator": "N × 全部字段数 = 30 × 14",
+   "format_denominator": "N × 可校验字段数 = 30 × 11",
    "duplicate_rate": 0.0667,
    "duplicates": 2,
    "dup_rows": [
     14,
     22
    ],
+   "dup_rows_by_key": {
+    "统一社会信用代码": 1,
+    "企业名称": 1
+   },
    "dedup": "统一社会信用代码；无代码时回落到规范化企业名称",
    "personal_fields": 2,
    "commercial_fields": 4,
@@ -26,13 +33,19 @@
    "title": "联系人",
    "records": 30,
    "fields": 14,
+   "checkable_fields": 10,
    "null_rate": 0.2071,
    "format_error_rate": 0.0033,
+   "null_denominator": "N × 全部字段数 = 30 × 14",
+   "format_denominator": "N × 可校验字段数 = 30 × 10",
    "duplicate_rate": 0.0333,
    "duplicates": 1,
    "dup_rows": [
     7
    ],
+   "dup_rows_by_key": {
+    "手机号": 1
+   },
    "dedup": "规范化手机号（同企业内）",
    "personal_fields": 6,
    "commercial_fields": 1,
@@ -43,13 +56,19 @@
    "title": "合同",
    "records": 30,
    "fields": 16,
+   "checkable_fields": 14,
    "null_rate": 0.0833,
    "format_error_rate": 0.0024,
+   "null_denominator": "N × 全部字段数 = 30 × 16",
+   "format_denominator": "N × 可校验字段数 = 30 × 14",
    "duplicate_rate": 0.0333,
    "duplicates": 1,
    "dup_rows": [
     19
    ],
+   "dup_rows_by_key": {
+    "合同编号": 1
+   },
    "dedup": "合同编号",
    "personal_fields": 2,
    "commercial_fields": 7,
@@ -60,13 +79,19 @@
    "title": "房间与工位",
    "records": 30,
    "fields": 14,
+   "checkable_fields": 10,
    "null_rate": 0.1643,
    "format_error_rate": 0.0067,
+   "null_denominator": "N × 全部字段数 = 30 × 14",
+   "format_denominator": "N × 可校验字段数 = 30 × 10",
    "duplicate_rate": 0.0333,
    "duplicates": 1,
    "dup_rows": [
     4
    ],
+   "dup_rows_by_key": {
+    "楼层 + 房间编号": 1
+   },
    "dedup": "楼层 + 房间编号",
    "personal_fields": 1,
    "commercial_fields": 1,
@@ -77,13 +102,19 @@
    "title": "活动与报名",
    "records": 30,
    "fields": 14,
+   "checkable_fields": 11,
    "null_rate": 0.0381,
    "format_error_rate": 0.003,
+   "null_denominator": "N × 全部字段数 = 30 × 14",
+   "format_denominator": "N × 可校验字段数 = 30 × 11",
    "duplicate_rate": 0.0333,
    "duplicates": 1,
    "dup_rows": [
     12
    ],
+   "dup_rows_by_key": {
+    "活动编号 + 报名人手机号": 1
+   },
    "dedup": "活动编号 + 报名人手机号",
    "personal_fields": 3,
    "commercial_fields": 1,
@@ -94,13 +125,19 @@
    "title": "账单与收款",
    "records": 30,
    "fields": 15,
+   "checkable_fields": 14,
    "null_rate": 0.1333,
    "format_error_rate": 0.0048,
+   "null_denominator": "N × 全部字段数 = 30 × 15",
+   "format_denominator": "N × 可校验字段数 = 30 × 14",
    "duplicate_rate": 0.0333,
    "duplicates": 1,
    "dup_rows": [
     14
    ],
+   "dup_rows_by_key": {
+    "会员企业 + 账期": 1
+   },
    "dedup": "会员企业 + 账期",
    "personal_fields": 1,
    "commercial_fields": 6,

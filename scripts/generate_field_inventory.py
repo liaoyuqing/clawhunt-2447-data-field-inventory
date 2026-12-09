@@ -7,10 +7,15 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
 import sys
+import zipfile
+from datetime import datetime
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.comments import Comment
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -40,6 +45,12 @@ WIDTHS = {"对象": 11, "现有叫法": 14, "建议标准字段名": 27, "含义
           "数据类型": 13, "是否必填": 8, "当前来源系统": 19, "维护岗位": 10, "更新频率": 10,
           "抽样填充率": 10, "抽样错误率": 10, "口径冲突说明": 32, "敏感级别": 10,
           "迁移策略": 11, "备注": 22}
+
+# 第 11、12 列是「字段级」指标：口径与汇总页的对象级三率不同，表头批注把这一点固定下来，避免读表人把两者混为一谈。
+FIELD_STATS_NOTE = ("字段级指标，分母都是本类抽样记录数 N（每类 30 条），随样本更换而变化。"
+                    "抽样填充率 = 1 − 该字段空值率；抽样错误率 = 该字段格式不合规条数 ÷ N，无格式规则的字段留空。"
+                    "对象级空值率 / 格式错误率 / 重复率见「汇总页」；字段级没有重复率概念。")
+SUMMARY_SCOPE_NOTE = "本页是对象级口径；字段级填充率与错误率见各类对象表第 11、12 列。"
 
 
 def style_header(ws, ncol: int, height: int = 30) -> None:
@@ -81,6 +92,8 @@ def object_sheet(wb: Workbook, obj, fields, rates) -> None:
         row[14].alignment = Alignment(horizontal="center", vertical="top")
     style_header(ws, len(spec.COLUMNS))
     ws.auto_filter.ref = "A1:P%d" % last
+    for col in (11, 12):
+        ws.cell(row=1, column=col).comment = Comment(FIELD_STATS_NOTE, "盘点模板", width=340, height=120)
 
     dv_sens = DataValidation(type="list", formula1='"个人信息,商业敏感,一般"', allow_blank=False,
                              showErrorMessage=True, errorTitle="敏感级别取值非法",
@@ -153,8 +166,8 @@ def build_explain(wb: Workbook) -> None:
     line("6 类核心业务对象（会员企业、联系人、合同、房间与工位、活动与报名、账单与收款）在历史系统、Excel 台账与小程序端各有各的叫法，"
          "同一个业务事实存在多种写法。本表把每个字段的「现有叫法 → 标准字段名 → 数据类型 → 归属系统 → 维护岗位 → 敏感级别 → 迁移策略」一次写清，"
          "作为数据中台建表、接口对齐与迁移排期的共同依据。")
-    line("盘点表只解决「字段统一」，不解决「数据对不对」。数据质量用第六列起的抽样填充率、抽样错误率，以及汇总页的空值率、格式错误率、重复率来量化，"
-         "抽样口径见「抽样方法」工作表。")
+    line("盘点表先解决「字段统一」，其次才是「数据对不对」：第 11、12 列是本类 30 条样本上的字段级填充率与格式错误率，汇总页才是对象级的空值率、格式错误率、重复率。"
+         "三者是三种东西，区别见第七节；抽样口径见「抽样方法」工作表。")
     r += 1
 
     sub("二、16 列口径")
@@ -169,8 +182,8 @@ def build_explain(wb: Workbook) -> None:
         ["8", "当前来源系统", "系统盘点表编号 + 表名", "见下方「系统盘点表编号」，形如 SYS-01.crm_member"],
         ["9", "维护岗位", "该字段由谁负责维护", "岗位名，不写人名"],
         ["10", "更新频率", "业务上的变化节奏", "一次性 / 变动时 / 事件触发 / 月 / 季度 / 年更"],
-        ["11", "抽样填充率", "抽样中非空记录占比", "= 1 − 空值率；由抽样脚本回填"],
-        ["12", "抽样错误率", "抽样中格式不合规记录占比", "掩码前校验；无格式约束的字段留空"],
+        ["11", "抽样填充率", "抽样中该字段非空记录占比，分母 = N", "= 1 − 该字段空值率；字段级，由抽样脚本回填"],
+        ["12", "抽样错误率", "抽样中该字段格式不合规记录占比，分母 = N", "掩码前校验；无格式规则的字段留空，且不计入对象级格式错误率的分母"],
         ["13", "口径冲突说明", "同一事实在源系统里的分歧", "写清冲突点与建议口径，没有写「—」"],
         ["14", "敏感级别", "个人信息 / 商业敏感 / 一般", "下拉选择；见第四节定义"],
         ["15", "迁移策略", "直接迁移 / 清洗后迁移 / 不迁移", "下拉选择；见第五节定义，每个字段必须有一个取值"],
@@ -224,12 +237,30 @@ def build_explain(wb: Workbook) -> None:
          "判重改用加盐哈希 token（<字段>__token），原始值不落盘。详见「抽样方法」工作表第四节。")
     r += 1
 
-    sub("七、数据与合规声明")
+    sub("七、示例值 / 字段级指标 / 对象级指标 三者的区别")
+    table(["项目", "出处", "是否来自抽样样本", "作用与边界"], [
+        ["虚构示例值", "对象表第 5 列", "否，是编造的样例值",
+         "只说明「这个字段长什么样」，用来核对类型、掩码形态与填写习惯；不是样本，算不出任何率，也不代表源系统真实取值"],
+        ["字段级指标", "对象表第 11、12 列（抽样填充率 / 抽样错误率）", "是，来自本类 30 条抽样",
+         "回答「这一个字段在本类样本上有多完整、格式有多干净」，用于给迁移与补全排优先级；分母是 N，随样本更换而变化，代表不了对象整体"],
+        ["对象级指标", "汇总页第 5–8 列（空值率 / 格式错误率 / 重复率 / 重复条数）", "是，来自本类 30 条抽样",
+         "对象级权威口径：空值率对全部字段求平均，格式错误率只对有格式规则的字段求平均，另含字段级没有的重复率；跨对象比较与汇报以此页为准"],
+    ])
+    line("三者不能互相替代：示例值不是样本，算不出率；第 11、12 列是字段级，代表不了对象整体；汇总页是对象级，但不下钻到单个字段。"
+         "读表顺序是「先看汇总页定位哪类对象最脏，再下钻到对象表第 11、12 列找是哪个字段拖后腿」。")
+    line("两个率的分母不同，不是笔误：空值率 = Σ空值数 ÷ (N × 全部字段数)，格式错误率 = Σ格式错误数 ÷ (N × 有格式规则的字段数)。"
+         "没有格式规则的字段（如自由文本的名称、行业代码）不计入格式错误率分母，否则会把「无法校验」错算成「完全合规」。")
+    line("这份模板的本质是字段字典：抽样指标的用途只有一个——给迁移排优先级（哪些字段要先补全、先清洗、先确认口径），"
+         "不构成对客户数据质量的结论，也不能当作 SLA 或验收承诺；需要更精确的结论时按「抽样方法」第六节把样本量加上去。")
+    line("掩码：示例值与样本导出值都只保留掩码，原值不进表、不进仓库；格式校验按原值在内存中判定，结果以 __fmt 标记随行带出。")
+    r += 1
+
+    sub("八、数据与合规声明")
     line("本表所有示例值、样本记录均为虚构：企业名、人名、手机号、证件号、编号全部编造，不指向任何真实主体；不含任何客户名称。"
          "模板本身不含真实数据，接入真实数据时须先过掩码，再进入盘点与分析。")
     r += 1
 
-    sub("八、使用步骤")
+    sub("九、使用步骤")
     for i, step in enumerate([
         "1. 按「系统盘点表编号」把每个现有字段归到来源系统与表，补齐第 2、8 列。",
         "2. 与业务方逐字段确认标准字段名、数据类型、是否必填与敏感级别（第 3、6、7、14 列）。",
@@ -280,14 +311,15 @@ def build_method(wb: Workbook, summary: dict) -> None:
     r += 1
 
     sub("二、三个率的公式")
-    kv("空值率", "空值率 = 空值记录数 ÷ 抽样记录数 N × 100%\n空值记录数：该字段为 NULL、空串、纯空白，或命中占位符集合（- / -- / — / / / 无 / 暂无 / N/A / null / 未知 / 待补）的记录数。")
-    kv("格式错误率", "格式错误率 = 格式不合规记录数 ÷ 抽样记录数 N × 100%\n只统计非空值；空值计入空值率，不重复计入格式错误率。格式校验在掩码前完成，结果随行标记。")
+    kv("空值率", "空值率 = Σ各字段空值数 ÷ (抽样记录数 N × 全部字段数) × 100%，等价于先逐字段算「该字段空值数 ÷ N」，再对全部字段取算术平均。\n空值记录数：该字段为 NULL、空串、纯空白，或命中占位符集合（- / -- / — / / / 无 / 暂无 / N/A / null / 未知 / 待补）的记录数。")
+    kv("格式错误率", "格式错误率 = Σ各字段格式不合规条数 ÷ (抽样记录数 N × 有格式规则的字段数) × 100%。\n只统计非空值；空值计入空值率，不重复计入格式错误率。没有格式规则的字段（自由文本、行业代码等）留空「—」，不计入分母——否则会把「无法校验」错算成「完全合规」。格式校验在掩码前完成，结果随行标记。")
+    kv("两个分母为什么不同", "空值率的分母是 N × 全部字段数，格式错误率的分母是 N × 有格式规则的字段数。这不是笔误：三个率的分母都是「记录数」，但空值对每个字段都有意义，格式错误只对能定义格式的字段有意义；字段级（第 11、12 列）的分母则统一是 N。")
     kv("重复率", "重复率 = (抽样记录数 N − 去重后记录数) ÷ 抽样记录数 N × 100% = 被判为重复的记录数 ÷ 抽样记录数 N × 100%\n按判重键取并集：一条记录只要有任一判重键与先出现过的记录相同，即计为重复；每组重复只把「后出现的」计入分子，不重复计数。")
-    kv("字段填充率", "抽样填充率 = 1 − 空值率；表内第 11 列即该值。")
+    kv("字段级两列", "抽样填充率（第 11 列）= 1 − 该字段空值率，抽样错误率（第 12 列）= 该字段格式不合规条数 ÷ N；两项的分母都是 N，无格式规则的字段第 12 列留空。")
     r += 1
 
     sub("三、判重规则")
-    kv("会员企业", "优先按统一社会信用代码；无代码时回落到规范化企业名称；两者都有时以代码为准，名称相同但代码不同的只记「疑似同名主体」，不计重复。")
+    kv("会员企业", "优先按统一社会信用代码；无代码时回落到规范化企业名称；两者取并集——任一键与先出现记录相同即计重复。本类样本实测 2 条重复：第 22 条与第 21 条同名「星垠贸易有限公司」但信用代码 token 不同（名称命中），第 14 条与第 13 条信用代码 token 相同但名称不同（代码命中），正好各命中一条，证明并集规则真的被执行。")
     kv("联系人", "按规范化手机号（同企业范围内）；去空格、去 +86 前缀、去连字符后比较。")
     kv("合同", "按合同编号。")
     kv("房间与工位", "按楼层 + 房间编号；工位按房间编号 + 工位号。")
@@ -327,13 +359,16 @@ def build_summary(wb: Workbook, summary: dict) -> None:
                "重复判定键", "个人信息字段", "商业敏感字段", "跨字段告警", "抽样日期", "抽样人", "复核人", "备注"]
     widths = [6, 14, 8, 10, 10, 12, 10, 10, 30, 12, 12, 12, 12, 10, 10, 26]
     ws.append(headers)
+    ws.cell(row=1, column=1).comment = Comment(
+        "本页是对象级口径（含重复率，字段级没有重复率概念）；字段级填充率与错误率见各类对象表第 11、12 列。",
+        "盘点模板", width=340, height=110)
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
     for i, o in enumerate(summary["objects"], start=1):
         ws.append([i, o["title"], o["fields"], o["records"], o["null_rate"], o["format_error_rate"],
                    o["duplicate_rate"], o["duplicates"], o["dedup"], o["personal_fields"],
                    o["commercial_fields"], o["cross_field_warnings"], "", "", "",
-                   "样本为虚构演示数据，接入真实数据后按同口径重算"])
+                   "对象级口径，字段级见对象表第 11/12 列；样本为虚构演示数据，接入真实数据后按同口径重算"])
     total_fields = sum(o["fields"] for o in summary["objects"])
     total_records = sum(o["records"] for o in summary["objects"])
     avg = lambda k: round(sum(o[k] for o in summary["objects"]) / len(summary["objects"]), 4)
@@ -366,16 +401,33 @@ def build_summary(wb: Workbook, summary: dict) -> None:
     r = last + 2
     ws.cell(row=r, column=1, value="填写说明").font = SUB_FONT
     notes = [
-        "1. 每类对象一行，新增对象在末尾追加，不改变列序；合计行按 6 类算术平均，不按记录数加权。",
-        "2. 空值率 / 格式错误率 / 重复率按「抽样方法」工作表的公式计算，分母统一为抽样条数。",
-        "3. 抽样条数不足 30 时在备注列写「全量」，并在抽样日期列写明抽样窗口。",
-        "4. 抽样日期、抽样人、复核人为黄色待填项，每轮抽样必须实名留痕。",
-        "5. 重复条数与重复判定键同列呈现，便于复核时按同一键重跑。",
+        "1. 本页是对象级口径：空值率对全部字段求平均，格式错误率只对有格式规则的字段求平均，另含字段级没有的重复率；字段级指标见各类对象表第 11、12 列。",
+        "2. 每类对象一行，新增对象在末尾追加，不改变列序；合计行按 6 类算术平均，不按记录数加权。",
+        "3. 三个率按「抽样方法」第二节的公式计算：空值率分母 = N × 全部字段数，格式错误率分母 = N × 有格式规则的字段数，重复率分母 = N。",
+        "4. 抽样条数不足 30 时在备注列写「全量」，并在抽样日期列写明抽样窗口。",
+        "5. 抽样日期、抽样人、复核人为黄色待填项，每轮抽样必须实名留痕。",
+        "6. 重复条数与重复判定键同列呈现，便于复核时按同一键重跑。",
     ]
     for i, note in enumerate(notes, start=1):
         c = ws.cell(row=r + i, column=1, value=note)
         c.font = BODY_FONT
         ws.merge_cells(start_row=r + i, start_column=1, end_row=r + i, end_column=10)
+
+
+def normalize_zip(path: Path) -> None:
+    """把 zip 内每个条目的时间戳固定为 2026-01-01，使同一份内容生成同一份字节。"""
+    tmp = path.with_name(path.name + ".tmp")
+    with zipfile.ZipFile(path) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                # openpyxl 保存时会把 modified 覆盖成当前时间，这里再钉死一次，保证字节可复算。
+                data = re.sub(rb"(<dcterms:modified[^>]*>)[^<]+", rb"\g<1>2026-01-01T00:00:00Z", data)
+            zi = zipfile.ZipInfo(info.filename, date_time=(2026, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = info.external_attr
+            dst.writestr(zi, data)
+    shutil.move(str(tmp), str(path))
 
 
 def main() -> int:
@@ -390,8 +442,15 @@ def main() -> int:
         object_sheet(wb, obj, spec.fields_of(obj.key), summary)
     build_method(wb, summary)
     build_summary(wb, summary)
+    # 固定工作簿属性里的时间戳：同一份输入必须生成同一份字节，MANIFEST.sha256 才可复算。
+    wb.properties.creator = "字段盘点模板"
+    wb.properties.lastModifiedBy = "字段盘点模板"
+    wb.properties.title = "核心业务数据字段与数据质量抽样盘点表"
+    wb.properties.created = datetime(2026, 1, 1, 0, 0, 0)
+    wb.properties.modified = datetime(2026, 1, 1, 0, 0, 0)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     wb.save(OUT)
+    normalize_zip(OUT)
     print("已生成 %s" % OUT.relative_to(ROOT))
     print("工作表 %d 个：%s" % (len(wb.sheetnames), " / ".join(wb.sheetnames)))
     print("字段 %d 个，样本 %d 条，xlsx 大小 %.1f KB" % (len(spec.FIELDS), summary["total_records"], OUT.stat().st_size / 1024))
