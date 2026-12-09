@@ -1,0 +1,58 @@
+匿名可访问性实测（不携带任何凭据）
+=====================================
+时间：2026-12-09 23:44 (+08:00)
+目标：https://github.com/liaoyuqing/clawhunt-2447-data-field-inventory （main）
+被测提交：80a7c9090fed808844fb66d818a82716fdaaf163（本日志自身随后续提交进入仓库）
+
+## 1. 匿名下载 tarball
+请求：GET https://codeload.github.com/liaoyuqing/clawhunt-2447-data-field-inventory/tar.gz/refs/heads/main
+方式：Invoke-WebRequest -UseBasicParsing，未带 Authorization 头、未登录、未使用 git 凭据
+结果：HTTP 200，tarball 95,230 字节，解包成功，顶层目录 clawhunt-2447-data-field-inventory-main
+
+## 2. 文件数与逐文件核对
+解包后普通文件 27 个（无目录为空）。逐文件 sha256 与本地工作树比对：27/27 一致，差异 0。
+
+（列：相对路径 / 字节数 / sha256 前 16 位）
+data/sample/bill.csv 5998 F0AE3B773E90112D
+data/sample/contact.csv 6086 EFEE7CA448D0F56A
+data/sample/contract.csv 6354 8E35E23DA7F13937
+data/sample/event.csv 6750 5CDD6EF86485DC88
+data/sample/member.csv 5613 E4B0CBECF9DF2686
+data/sample/room.csv 4349 5212A164F49A98FA
+data/sample/summary.json 15228 EF4D44932FFB82B2
+deliverables/data_field_inventory_2447.xlsx 41539 0C1DB9860AF01C75
+docs/FIELD-INVENTORY-METHOD.md 8891 562C860F420A115D
+docs/SENSITIVE-FIELD-RULES.md 6119 D7BCB5974301774D
+docs/checks/01-sample-data.log 361 AAD2C49BE6475AD4
+docs/checks/02-sample-quality.log 8055 3FB01AD37C78C32D
+docs/checks/03-generate-workbook.log 316 4527BD5313C1B107
+docs/checks/04-validate-workbook.log 11673 BC2E36934CD8323A
+docs/checks/05-export-preview.log 129 30764B2B75A9FF8A
+docs/checks/06-run-all.log 21504 15235148A5E2F3A9
+preview/member_enterprise.csv 4098 2895D62C253F1F93
+README.md 6820 ABEC5E5A8CB468B5
+requirements.txt 16 06D28D69E958DEAF
+schema/field_spec.py 28163 61154F2D83ED0D55
+scripts/export_preview.py 1405 DA82DACA3E8DFBB3
+scripts/generate_field_inventory.py 25192 855802FAEFC43C74
+scripts/make_sample_data.py 15102 E1620E2E5EB4D148
+scripts/run_all.py 1299 00DAD47100C12AA9
+scripts/sample_quality.py 9931 D02E3A9ADA2140C9
+scripts/validate_field_inventory.py 8446 456A8DC8C9ABFD72
+
+.gitignore 59 AFDD43AADF8853E1
+
+## 3. 关键文件完整 sha256
+deliverables/data_field_inventory_2447.xlsx
+  0c1db9860af01c750baccf4e25549111e0783289f9af50b96dbd10fd2f3f9337
+schema/field_spec.py
+  61154f2d83ed0d559a7f8b10c87635d2135b4a4cdb9d70cddbf2ab314348c671
+README.md
+  abec5e5a8cb468b5374c077c08d2635acb6ffd408317e56c05342990c30517b5
+
+## 4. 内容抽查
+- xlsx 可被 openpyxl 直接打开，9 个工作表，对象表 16 列、冻结首行、有效下拉与条件格式（见 04-validate-workbook.log 111 条断言）。
+- README 中的仓库链接、运行命令与文件路径与实际仓库一致；未包含任何内部作业文件（需求整理、交接、预检快照、草稿）。
+- 样本 CSV 中手机号、证件号均为掩码后 4 位，无明文号码。
+
+结论：匿名用户可完整下载并打开全部交付物，无需登录或授权。
