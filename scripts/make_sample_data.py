@@ -3,7 +3,8 @@
 为什么是三件套：
 1. 盘点表与样本只允许出现掩码值（手机号、证件号只留后 4 位），掩码不可逆；
 2. 掩码后无法再做格式校验，所以格式校验必须在掩码前完成，结果以 <字段>__fmt 标记随行带出；
-3. 判重要用原始值的等价物，但原始值不能落盘，所以用加盐哈希 token（<字段>__token）比对。
+3. 判重要用原始值的等价物，但原始值不能落盘，所以用加盐哈希 token（<字段>__token）比对；盐只从环境变量
+   SAMPLE_SALT 读取，未设置时每次运行生成一次性随机盐（不写入任何文件），因此仓库里的 token 无法反推原号码。
 
 本脚本只造虚构数据：企业名、人名、编号全部编造，不指向任何真实主体。
 样本里故意埋了缺失、格式错误与重复记录，用来验证三个率确实能被算出来。
@@ -12,7 +13,9 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import os
 import random
+import secrets
 import sys
 from pathlib import Path
 
@@ -20,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "schema"))
 import field_spec as spec  # noqa: E402
 
-SALT = "demo-2447-token-salt"  # 演示用固定盐；真实环境应从环境变量读取
+SALT = os.environ.get("SAMPLE_SALT") or secrets.token_hex(16)  # 盐不入库：外部传入，缺省时每次运行随机生成
 N = 30
 OUT = ROOT / "data" / "sample"
 
@@ -299,6 +302,10 @@ def main() -> int:
     for k, v in summary.items():
         print("  %-9s rows=%d cols=%d" % (k, v["rows"], v["cols"]))
     print("故意埋入缺陷 %d 处（含缺失、格式错误、重复对、跨字段矛盾）" % len(DEFECTS))
+    if os.environ.get("SAMPLE_SALT"):
+        print("判重盐：来自环境变量 SAMPLE_SALT（未写入任何文件）")
+    else:
+        print("判重盐：本次运行生成的一次性随机盐（未设置 SAMPLE_SALT，盐不落盘）")
     return 0
 
 
