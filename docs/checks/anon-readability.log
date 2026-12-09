@@ -1,56 +1,62 @@
-匿名可访问性实测（不携带任何凭据）
-=====================================
-时间：2026-12-09 23:59 (+08:00)
-目标：https://github.com/liaoyuqing/clawhunt-2447-data-field-inventory （main）
-说明：本文件由紧随其后的提交带入仓库；下面列的是除本文件外的 27 个交付文件的哈希，
-      逐文件与匿名下载解包结果比对一致（差异 0），因此本文件自身不在清单中。
+# 匿名可访问性实测日志（codeload 公开下载）
 
-## 1. 匿名下载 tarball
-请求：GET https://codeload.github.com/liaoyuqing/clawhunt-2447-data-field-inventory/tar.gz/refs/heads/main
-方式：Invoke-WebRequest -UseBasicParsing，未带 Authorization 头、未登录、未使用 git 凭据
-结果：HTTP 200，解包成功，顶层目录 clawhunt-2447-data-field-inventory-main；含本文件共 28 个文件。
+URL: https://codeload.github.com/liaoyuqing/clawhunt-2447-data-field-inventory/tar.gz/refs/heads/main
+方法: 未登录、无 token；urllib 直接 GET，HTTP 200；解包后逐文件比对本地工作树 sha256。
+采集时间: 2026-12-10 (UTC+8)，对应 commit 500666c3f3330bc89daa1e7b204a902a1d6591a3
 
-## 2. 逐文件核对（相对路径 / 字节数 / sha256 前 16 位）
-.gitignore  59  AFDD43AADF8853E1
-data/sample/bill.csv  5998  F0AE3B773E90112D
-data/sample/contact.csv  6086  CAD6F9DC74A5F319
-data/sample/contract.csv  6354  8E35E23DA7F13937
-data/sample/event.csv  6750  C1F1852803EED7D1
-data/sample/member.csv  5613  3CE094EBC443E8FB
-data/sample/room.csv  4349  5212A164F49A98FA
-data/sample/summary.json  15228  F2075F66A821ECE5
-deliverables/data_field_inventory_2447.xlsx  41539  6B1F685F16BF86D6
-docs/checks/01-sample-data.log  456  47212980A47DD132
-docs/checks/02-sample-quality.log  8055  3FB01AD37C78C32D
-docs/checks/03-generate-workbook.log  316  4527BD5313C1B107
-docs/checks/04-validate-workbook.log  11673  BC2E36934CD8323A
-docs/checks/05-export-preview.log  129  30764B2B75A9FF8A
-docs/checks/06-run-all.log  21599  CCD5BA07860C46A9
-docs/FIELD-INVENTORY-METHOD.md  9037  01C837BB8D612467
-docs/SENSITIVE-FIELD-RULES.md  6119  D7BCB5974301774D
-preview/member_enterprise.csv  4098  2895D62C253F1F93
-README.md  6979  DF019F19F1CDDE31
-requirements.txt  16  06D28D69E958DEAF
-schema/field_spec.py  28163  61154F2D83ED0D55
-scripts/export_preview.py  1405  DA82DACA3E8DFBB3
-scripts/generate_field_inventory.py  25192  855802FAEFC43C74
-scripts/make_sample_data.py  15584  CFF9639240962760
-scripts/run_all.py  1299  00DAD47100C12AA9
-scripts/sample_quality.py  9931  D02E3A9ADA2140C9
-scripts/validate_field_inventory.py  8446  456A8DC8C9ABFD72
+抓取版本: TAR_BYTES=115823，解包 33 个文件（含 .gitattributes，校验和按原始字节，不做换行转换）。
+比对结果: LOCAL=33 REMOTE=33 MISSING_REMOTE=0 EXTRA_REMOTE=0 DIFF=0（33/33 逐字节一致）。
 
-## 3. 关键文件完整 sha256
-deliverables/data_field_inventory_2447.xlsx
-  6b1f685f16bf86d6（前 16 位）
-schema/field_spec.py
-  61154f2d83ed0d55（前 16 位）
-README.md
-  df019f19f1cdde31（前 16 位）
+说明: 本日志与 MANIFEST.sha256 为自指文件（前者在采集后写入，后者随后刷新），不列入下表哈希。
+仓库当前共 33 个文件、MANIFEST 登记 32 个；全量复核命令:
+  python scripts/verify_manifest.py   或   sha256sum -c MANIFEST.sha256
 
-## 4. 内容抽查
-- xlsx 可被 openpyxl 直接打开：9 个工作表，对象表 16 列、冻结首行、敏感级别与迁移策略下拉、缺失高亮条件格式
-  （111 条读回断言见 docs/checks/04-validate-workbook.log）。
-- README 里的仓库链接、运行命令与路径与实际仓库一致；仓库内没有需求整理、内部交接、评审快照或草稿类文件。
-- 样本 CSV 的手机号、证件号均为掩码后 4 位，无明文号码；判重盐不落盘（未设置 SAMPLE_SALT 时用一次性随机盐）。
+下表: sha256 前 16 位 / 字节数 / 相对路径（31 个非自指文件）。
 
-结论：匿名用户可完整下载并打开全部交付物，无需登录或授权。
+9b678a064ce62257      86  .gitattributes
+afdd43aadf8853e1      59  .gitignore
+12acb73425ddadf9    8929  README.md
+f0ae3b773e90112d    5998  data/sample/bill.csv
+568262f8c49e0c0c    6086  data/sample/contact.csv
+8e35e23da7f13937    6354  data/sample/contract.csv
+55ffd2e9c4e0cc6d    6750  data/sample/event.csv
+4381f7a77814dd07    5613  data/sample/member.csv
+5212a164f49a98fa    4349  data/sample/room.csv
+7ed6a67f94b608d5   16522  data/sample/summary.json
+ddc8af8317b25727   54808  deliverables/data_field_inventory_2447.xlsx
+6c0a30fb7f2c903d   10602  docs/FIELD-INVENTORY-METHOD.md
+d7bcb5974301774d    6119  docs/SENSITIVE-FIELD-RULES.md
+82926f2b6514b1cc     474  docs/checks/01-sample-data.log
+cfb759fa5c174004    9474  docs/checks/02-sample-quality.log
+a33a9ce2ab8f3405     351  docs/checks/03-generate-workbook.log
+4337c35ddaf7d1de   15049  docs/checks/04-validate-workbook.log
+b5d16c4610b8af19     177  docs/checks/05-export-preview.log
+a8bf7d09564239fd   51762  docs/checks/06-run-all.log
+1946728b9348c9f1     265  docs/checks/07-manifest.log
+2895d62c253f1f93    4098  preview/member_enterprise.csv
+06d28d69e958deaf      16  requirements.txt
+61154f2d83ed0d55   28163  schema/field_spec.py
+da82daca3e8dfbb3    1405  scripts/export_preview.py
+1261b20a898a34c3   31658  scripts/generate_field_inventory.py
+90d051c8785e8d29    1763  scripts/make_manifest.py
+cff9639240962760   15584  scripts/make_sample_data.py
+d6dffc3417b4b010    4272  scripts/run_all.py
+f26803b491de0c47   11719  scripts/sample_quality.py
+be3179a0de61b1e9   11952  scripts/validate_field_inventory.py
+c91ed4e094ce17b5    1843  scripts/verify_manifest.py
+
+关键文件完整 sha256（与上表同一版本）:
+ddc8af8317b25727996c6347cf9482758dd406e4aec34b489ced73b6289bcdc9  deliverables/data_field_inventory_2447.xlsx
+61154f2d83ed0d559a7f8b10c87635d2135b4a4cdb9d70cddbf2ab314348c671  schema/field_spec.py
+90d051c8785e8d291ab85268ad295245f35d49ed1b07393258318dcea7e25aaa  scripts/make_manifest.py
+c91ed4e094ce17b5a00c7b65805b51af466ff513426d5ce48086d9010913b5bb  scripts/verify_manifest.py
+be3179a0de61b1e944773c0c6a9d4a9cfa40c32c800aea9d67dff13b5b6a74cb  scripts/validate_field_inventory.py
+6c0a30fb7f2c903d2d323934fcd871461d0fce60e15532d65e03af2436536927  docs/FIELD-INVENTORY-METHOD.md
+
+内容抽查（解包副本上执行）:
+- deliverables/data_field_inventory_2447.xlsx：openpyxl 可打开，9 个工作表（说明/6 类对象/抽样方法/汇总页），
+  会员企业表 87 字段中本表 14 行 × 16 列，表头第 11/12 列带批注。
+- preview/member_enterprise.csv：16 列表头 + 14 行数据，逗号分隔，UTF-8。
+- data/sample/*.csv：6 个文件各 30 条记录，手机号全部为 8 个星号 + 后 4 位。
+- scripts/verify_manifest.py：在全新解包目录执行 exit=0（登记 32 个文件逐字节一致，加清单自身共 33 个文件）。
+- scripts/validate_field_inventory.py：在全新解包目录执行 exit=0，142 条断言全通过。
