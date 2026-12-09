@@ -60,3 +60,6 @@ be3179a0de61b1e944773c0c6a9d4a9cfa40c32c800aea9d67dff13b5b6a74cb  scripts/valida
 - data/sample/*.csv：6 个文件各 30 条记录，手机号全部为 8 个星号 + 后 4 位。
 - scripts/verify_manifest.py：在全新解包目录执行 exit=0（登记 32 个文件逐字节一致，加清单自身共 33 个文件）。
 - scripts/validate_field_inventory.py：在全新解包目录执行 exit=0，142 条断言全通过。
+
+补充复核: 提交 ac15a6948102069a056883ff9d3796c75753f666 的匿名抓取（含本日志与刷新后的清单，
+共 33 个文件，TAR_BYTES=116098）逐文件 sha256 全部一致，DIFF=0；上表 31 个文件在该提交中字节未变。
