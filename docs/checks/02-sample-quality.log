@@ -1,0 +1,117 @@
+命令: python scripts/sample_quality.py
+退出码: 0
+
+对象        记录  字段  空值率   格式错误率  重复率   重复条数
+会员企业         30    14   10.95%      0.61%    6.67%      2
+联系人          30    14   20.71%      0.33%    3.33%      1
+合同           30    16    8.33%      0.24%    3.33%      1
+      跨字段告警 第 3 条：到期日早于起始日（2025-03-03 > 2000-01-01）
+房间与工位        30    14   16.43%      0.67%    3.33%      1
+活动与报名        30    14    3.81%      0.30%    3.33%      1
+账单与收款        30    15   13.33%      0.48%    3.33%      1
+
+反向对照（故意埋入的缺陷必须全部被测出）
+  会员企业  格式错误 期望 2 实测 2 ｜ 重复 期望 2 实测 2  -> PASS
+  联系人  格式错误 期望 1 实测 1 ｜ 重复 期望 1 实测 1  -> PASS
+  合同  格式错误 期望 1 实测 1 ｜ 重复 期望 1 实测 1  -> PASS
+  房间与工位  格式错误 期望 2 实测 2 ｜ 重复 期望 1 实测 1  -> PASS
+  活动与报名  格式错误 期望 1 实测 1 ｜ 重复 期望 1 实测 1  -> PASS
+  账单与收款  格式错误 期望 2 实测 2 ｜ 重复 期望 1 实测 1  -> PASS
+
+字段级逐项（填充率 / 格式错误率）
+ [会员企业]
+   member_name                      填充 100.00%  格式错误        —
+   unified_social_credit_code       填充 100.00%  格式错误    3.33%
+   industry_code                    填充 100.00%  格式错误        —
+   move_in_date                     填充  96.67%  格式错误    0.00%
+   membership_level                 填充 100.00%  格式错误    0.00%
+   member_status                    填充  96.67%  格式错误    0.00%
+   registered_capital_cents         填充  63.33%  格式错误    0.00%
+   employee_scale                   填充  73.33%  格式错误    0.00%
+   primary_contact_name             填充 100.00%  格式错误        —
+   primary_contact_mobile           填充  93.33%  格式错误    3.33%
+   credit_limit_cents               填充  63.33%  格式错误    0.00%
+   account_manager                  填充  96.67%  格式错误    0.00%
+   source_channel                   填充  70.00%  格式错误    0.00%
+   settlement_cycle                 填充  93.33%  格式错误    0.00%
+ [联系人]
+   contact_name                     填充 100.00%  格式错误        —
+   contact_mobile                   填充  96.67%  格式错误    0.00%
+   contact_email                    填充  66.67%  格式错误    3.33%
+   contact_id_no                    填充  76.67%  格式错误    0.00%
+   contact_title                    填充  63.33%  格式错误        —
+   contact_department               填充  80.00%  格式错误        —
+   member_id                        填充 100.00%  格式错误    0.00%
+   is_primary                       填充  90.00%  格式错误    0.00%
+   contact_wechat                   填充  76.67%  格式错误        —
+   contact_status                   填充  70.00%  格式错误    0.00%
+   decision_weight                  填充  46.67%  格式错误    0.00%
+   consent_marketing                填充  96.67%  格式错误    0.00%
+   last_interaction_at              填充  73.33%  格式错误    0.00%
+   contact_source                   填充  73.33%  格式错误    0.00%
+ [合同]
+   contract_no                      填充 100.00%  格式错误    0.00%
+   member_id                        填充 100.00%  格式错误    0.00%
+   contract_start_date              填充 100.00%  格式错误    0.00%
+   contract_end_date                填充 100.00%  格式错误    0.00%
+   billing_method                   填充 100.00%  格式错误    0.00%
+   contract_amount_cents            填充  96.67%  格式错误    3.33%
+   deposit_amount_cents             填充  70.00%  格式错误    0.00%
+   unit_price_cents                 填充  96.67%  格式错误    0.00%
+   payment_terms                    填充 100.00%  格式错误    0.00%
+   contract_status                  填充 100.00%  格式错误    0.00%
+   signed_date                      填充 100.00%  格式错误    0.00%
+   signatory_name                   填充  96.67%  格式错误        —
+   signatory_mobile                 填充  73.33%  格式错误    0.00%
+   auto_renew                       填充  73.33%  格式错误    0.00%
+   contract_file_ref                填充  66.67%  格式错误        —
+   tax_rate_bp                      填充  93.33%  格式错误    0.00%
+ [房间与工位]
+   room_no                          填充 100.00%  格式错误        —
+   room_name                        填充  73.33%  格式错误        —
+   floor_no                         填充 100.00%  格式错误    0.00%
+   area_sqm                         填充  93.33%  格式错误    3.33%
+   seat_no                          填充  76.67%  格式错误        —
+   seat_count                       填充  96.67%  格式错误    0.00%
+   room_status                      填充  96.67%  格式错误    3.33%
+   seat_status                      填充  66.67%  格式错误    0.00%
+   seat_assignee_name               填充  80.00%  格式错误        —
+   list_price_cents                 填充  96.67%  格式错误    0.00%
+   current_member_id                填充  63.33%  格式错误    0.00%
+   lease_start_date                 填充  73.33%  格式错误    0.00%
+   lease_end_date                   填充  93.33%  格式错误    0.00%
+   facility_flags                   填充  60.00%  格式错误    0.00%
+ [活动与报名]
+   event_no                         填充 100.00%  格式错误    0.00%
+   event_name                       填充  96.67%  格式错误        —
+   event_type                       填充 100.00%  格式错误    0.00%
+   event_start_at                   填充  90.00%  格式错误    0.00%
+   event_end_at                     填充  93.33%  格式错误    0.00%
+   venue_room_no                    填充  96.67%  格式错误        —
+   capacity                         填充  96.67%  格式错误    0.00%
+   registration_no                  填充  96.67%  格式错误    0.00%
+   registrant_member_id             填充 100.00%  格式错误    0.00%
+   registrant_name                  填充 100.00%  格式错误        —
+   registrant_mobile                填充 100.00%  格式错误    3.33%
+   registration_status              填充  96.67%  格式错误    0.00%
+   check_in_at                      填充  80.00%  格式错误    0.00%
+   event_fee_cents                  填充 100.00%  格式错误    0.00%
+ [账单与收款]
+   bill_no                          填充 100.00%  格式错误    0.00%
+   member_id                        填充 100.00%  格式错误    0.00%
+   bill_period                      填充 100.00%  格式错误    3.33%
+   bill_amount_cents                填充 100.00%  格式错误    3.33%
+   paid_amount_cents                填充  96.67%  格式错误    0.00%
+   outstanding_amount_cents         填充  73.33%  格式错误    0.00%
+   due_date                         填充  96.67%  格式错误    0.00%
+   bill_status                      填充  96.67%  格式错误    0.00%
+   payment_no                       填充  83.33%  格式错误    0.00%
+   payment_method                   填充  63.33%  格式错误    0.00%
+   payer_contact_name               填充  76.67%  格式错误        —
+   paid_at                          填充  76.67%  格式错误    0.00%
+   invoice_status                   填充 100.00%  格式错误    0.00%
+   invoice_no                       填充  66.67%  格式错误    0.00%
+   dunning_level                    填充  70.00%  格式错误    0.00%
+
+合计 180 条记录，87 个字段；汇总写入 data\sample\summary.json
+结论：三个率全部算出且反向对照通过

@@ -1,0 +1,5 @@
+# 本地环境与缓存
+.venv/
+__pycache__/
+*.pyc
+~$*.xlsx

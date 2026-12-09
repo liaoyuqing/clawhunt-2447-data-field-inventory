@@ -1,0 +1,710 @@
+{
+ "generated_at": "2026-12-09 23:35:38",
+ "sample_rule": "每类随机抽 30 条；不足 30 条时全量",
+ "denominator": "抽中记录数 N",
+ "objects": [
+  {
+   "key": "member",
+   "title": "会员企业",
+   "records": 30,
+   "fields": 14,
+   "null_rate": 0.1095,
+   "format_error_rate": 0.0061,
+   "duplicate_rate": 0.0667,
+   "duplicates": 2,
+   "dup_rows": [
+    14,
+    22
+   ],
+   "dedup": "统一社会信用代码；无代码时回落到规范化企业名称",
+   "personal_fields": 2,
+   "commercial_fields": 4,
+   "cross_field_warnings": 0
+  },
+  {
+   "key": "contact",
+   "title": "联系人",
+   "records": 30,
+   "fields": 14,
+   "null_rate": 0.2071,
+   "format_error_rate": 0.0033,
+   "duplicate_rate": 0.0333,
+   "duplicates": 1,
+   "dup_rows": [
+    7
+   ],
+   "dedup": "规范化手机号（同企业内）",
+   "personal_fields": 6,
+   "commercial_fields": 1,
+   "cross_field_warnings": 0
+  },
+  {
+   "key": "contract",
+   "title": "合同",
+   "records": 30,
+   "fields": 16,
+   "null_rate": 0.0833,
+   "format_error_rate": 0.0024,
+   "duplicate_rate": 0.0333,
+   "duplicates": 1,
+   "dup_rows": [
+    19
+   ],
+   "dedup": "合同编号",
+   "personal_fields": 2,
+   "commercial_fields": 7,
+   "cross_field_warnings": 1
+  },
+  {
+   "key": "room",
+   "title": "房间与工位",
+   "records": 30,
+   "fields": 14,
+   "null_rate": 0.1643,
+   "format_error_rate": 0.0067,
+   "duplicate_rate": 0.0333,
+   "duplicates": 1,
+   "dup_rows": [
+    4
+   ],
+   "dedup": "楼层 + 房间编号",
+   "personal_fields": 1,
+   "commercial_fields": 1,
+   "cross_field_warnings": 0
+  },
+  {
+   "key": "event",
+   "title": "活动与报名",
+   "records": 30,
+   "fields": 14,
+   "null_rate": 0.0381,
+   "format_error_rate": 0.003,
+   "duplicate_rate": 0.0333,
+   "duplicates": 1,
+   "dup_rows": [
+    12
+   ],
+   "dedup": "活动编号 + 报名人手机号",
+   "personal_fields": 3,
+   "commercial_fields": 1,
+   "cross_field_warnings": 0
+  },
+  {
+   "key": "bill",
+   "title": "账单与收款",
+   "records": 30,
+   "fields": 15,
+   "null_rate": 0.1333,
+   "format_error_rate": 0.0048,
+   "duplicate_rate": 0.0333,
+   "duplicates": 1,
+   "dup_rows": [
+    14
+   ],
+   "dedup": "会员企业 + 账期",
+   "personal_fields": 1,
+   "commercial_fields": 6,
+   "cross_field_warnings": 0
+  }
+ ],
+ "fields": {
+  "member": {
+   "member_name": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "unified_social_credit_code": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0333,
+    "nulls": 0
+   },
+   "industry_code": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "move_in_date": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "membership_level": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "member_status": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "registered_capital_cents": {
+    "null_rate": 0.3667,
+    "fill_rate": 0.6333,
+    "format_error_rate": 0.0,
+    "nulls": 11
+   },
+   "employee_scale": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "primary_contact_name": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "primary_contact_mobile": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0333,
+    "nulls": 2
+   },
+   "credit_limit_cents": {
+    "null_rate": 0.3667,
+    "fill_rate": 0.6333,
+    "format_error_rate": 0.0,
+    "nulls": 11
+   },
+   "account_manager": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "source_channel": {
+    "null_rate": 0.3,
+    "fill_rate": 0.7,
+    "format_error_rate": 0.0,
+    "nulls": 9
+   },
+   "settlement_cycle": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0,
+    "nulls": 2
+   }
+  },
+  "contact": {
+   "contact_name": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "contact_mobile": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "contact_email": {
+    "null_rate": 0.3333,
+    "fill_rate": 0.6667,
+    "format_error_rate": 0.0333,
+    "nulls": 10
+   },
+   "contact_id_no": {
+    "null_rate": 0.2333,
+    "fill_rate": 0.7667,
+    "format_error_rate": 0.0,
+    "nulls": 7
+   },
+   "contact_title": {
+    "null_rate": 0.3667,
+    "fill_rate": 0.6333,
+    "format_error_rate": null,
+    "nulls": 11
+   },
+   "contact_department": {
+    "null_rate": 0.2,
+    "fill_rate": 0.8,
+    "format_error_rate": null,
+    "nulls": 6
+   },
+   "member_id": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "is_primary": {
+    "null_rate": 0.1,
+    "fill_rate": 0.9,
+    "format_error_rate": 0.0,
+    "nulls": 3
+   },
+   "contact_wechat": {
+    "null_rate": 0.2333,
+    "fill_rate": 0.7667,
+    "format_error_rate": null,
+    "nulls": 7
+   },
+   "contact_status": {
+    "null_rate": 0.3,
+    "fill_rate": 0.7,
+    "format_error_rate": 0.0,
+    "nulls": 9
+   },
+   "decision_weight": {
+    "null_rate": 0.5333,
+    "fill_rate": 0.4667,
+    "format_error_rate": 0.0,
+    "nulls": 16
+   },
+   "consent_marketing": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "last_interaction_at": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "contact_source": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   }
+  },
+  "contract": {
+   "contract_no": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "member_id": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "contract_start_date": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "contract_end_date": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "billing_method": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "contract_amount_cents": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0333,
+    "nulls": 1
+   },
+   "deposit_amount_cents": {
+    "null_rate": 0.3,
+    "fill_rate": 0.7,
+    "format_error_rate": 0.0,
+    "nulls": 9
+   },
+   "unit_price_cents": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "payment_terms": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "contract_status": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "signed_date": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "signatory_name": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": null,
+    "nulls": 1
+   },
+   "signatory_mobile": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "auto_renew": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "contract_file_ref": {
+    "null_rate": 0.3333,
+    "fill_rate": 0.6667,
+    "format_error_rate": null,
+    "nulls": 10
+   },
+   "tax_rate_bp": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0,
+    "nulls": 2
+   }
+  },
+  "room": {
+   "room_no": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "room_name": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": null,
+    "nulls": 8
+   },
+   "floor_no": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "area_sqm": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0333,
+    "nulls": 2
+   },
+   "seat_no": {
+    "null_rate": 0.2333,
+    "fill_rate": 0.7667,
+    "format_error_rate": null,
+    "nulls": 7
+   },
+   "seat_count": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "room_status": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0333,
+    "nulls": 1
+   },
+   "seat_status": {
+    "null_rate": 0.3333,
+    "fill_rate": 0.6667,
+    "format_error_rate": 0.0,
+    "nulls": 10
+   },
+   "seat_assignee_name": {
+    "null_rate": 0.2,
+    "fill_rate": 0.8,
+    "format_error_rate": null,
+    "nulls": 6
+   },
+   "list_price_cents": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "current_member_id": {
+    "null_rate": 0.3667,
+    "fill_rate": 0.6333,
+    "format_error_rate": 0.0,
+    "nulls": 11
+   },
+   "lease_start_date": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "lease_end_date": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0,
+    "nulls": 2
+   },
+   "facility_flags": {
+    "null_rate": 0.4,
+    "fill_rate": 0.6,
+    "format_error_rate": 0.0,
+    "nulls": 12
+   }
+  },
+  "event": {
+   "event_no": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "event_name": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": null,
+    "nulls": 1
+   },
+   "event_type": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "event_start_at": {
+    "null_rate": 0.1,
+    "fill_rate": 0.9,
+    "format_error_rate": 0.0,
+    "nulls": 3
+   },
+   "event_end_at": {
+    "null_rate": 0.0667,
+    "fill_rate": 0.9333,
+    "format_error_rate": 0.0,
+    "nulls": 2
+   },
+   "venue_room_no": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": null,
+    "nulls": 1
+   },
+   "capacity": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "registration_no": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "registrant_member_id": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "registrant_name": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": null,
+    "nulls": 0
+   },
+   "registrant_mobile": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0333,
+    "nulls": 0
+   },
+   "registration_status": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "check_in_at": {
+    "null_rate": 0.2,
+    "fill_rate": 0.8,
+    "format_error_rate": 0.0,
+    "nulls": 6
+   },
+   "event_fee_cents": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   }
+  },
+  "bill": {
+   "bill_no": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "member_id": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "bill_period": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0333,
+    "nulls": 0
+   },
+   "bill_amount_cents": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0333,
+    "nulls": 0
+   },
+   "paid_amount_cents": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "outstanding_amount_cents": {
+    "null_rate": 0.2667,
+    "fill_rate": 0.7333,
+    "format_error_rate": 0.0,
+    "nulls": 8
+   },
+   "due_date": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "bill_status": {
+    "null_rate": 0.0333,
+    "fill_rate": 0.9667,
+    "format_error_rate": 0.0,
+    "nulls": 1
+   },
+   "payment_no": {
+    "null_rate": 0.1667,
+    "fill_rate": 0.8333,
+    "format_error_rate": 0.0,
+    "nulls": 5
+   },
+   "payment_method": {
+    "null_rate": 0.3667,
+    "fill_rate": 0.6333,
+    "format_error_rate": 0.0,
+    "nulls": 11
+   },
+   "payer_contact_name": {
+    "null_rate": 0.2333,
+    "fill_rate": 0.7667,
+    "format_error_rate": null,
+    "nulls": 7
+   },
+   "paid_at": {
+    "null_rate": 0.2333,
+    "fill_rate": 0.7667,
+    "format_error_rate": 0.0,
+    "nulls": 7
+   },
+   "invoice_status": {
+    "null_rate": 0.0,
+    "fill_rate": 1.0,
+    "format_error_rate": 0.0,
+    "nulls": 0
+   },
+   "invoice_no": {
+    "null_rate": 0.3333,
+    "fill_rate": 0.6667,
+    "format_error_rate": 0.0,
+    "nulls": 10
+   },
+   "dunning_level": {
+    "null_rate": 0.3,
+    "fill_rate": 0.7,
+    "format_error_rate": 0.0,
+    "nulls": 9
+   }
+  }
+ },
+ "defect_control": [
+  {
+   "object": "会员企业",
+   "expected_format_errors": 2,
+   "detected_format_errors": 2,
+   "expected_duplicates": 2,
+   "detected_duplicates": 2,
+   "expected_cross_field": 0,
+   "detected_cross_field": 0,
+   "passed": true
+  },
+  {
+   "object": "联系人",
+   "expected_format_errors": 1,
+   "detected_format_errors": 1,
+   "expected_duplicates": 1,
+   "detected_duplicates": 1,
+   "expected_cross_field": 0,
+   "detected_cross_field": 0,
+   "passed": true
+  },
+  {
+   "object": "合同",
+   "expected_format_errors": 1,
+   "detected_format_errors": 1,
+   "expected_duplicates": 1,
+   "detected_duplicates": 1,
+   "expected_cross_field": 1,
+   "detected_cross_field": 1,
+   "passed": true
+  },
+  {
+   "object": "房间与工位",
+   "expected_format_errors": 2,
+   "detected_format_errors": 2,
+   "expected_duplicates": 1,
+   "detected_duplicates": 1,
+   "expected_cross_field": 0,
+   "detected_cross_field": 0,
+   "passed": true
+  },
+  {
+   "object": "活动与报名",
+   "expected_format_errors": 1,
+   "detected_format_errors": 1,
+   "expected_duplicates": 1,
+   "detected_duplicates": 1,
+   "expected_cross_field": 0,
+   "detected_cross_field": 0,
+   "passed": true
+  },
+  {
+   "object": "账单与收款",
+   "expected_format_errors": 2,
+   "detected_format_errors": 2,
+   "expected_duplicates": 1,
+   "detected_duplicates": 1,
+   "expected_cross_field": 0,
+   "detected_cross_field": 0,
+   "passed": true
+  }
+ ],
+ "total_records": 180,
+ "passed": true
+}
